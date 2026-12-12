@@ -88,7 +88,6 @@ class BluetoothAudioService(
     private fun manageConnectedSocket(socket: BluetoothSocket, device: BluetoothDevice) {
         acceptThread?.cancel()
         acceptThread = null
-        connectThread?.cancel()
         connectThread = null
         connectedThread?.cancel()
 
@@ -131,13 +130,13 @@ class BluetoothAudioService(
     }
 
     private inner class ConnectThread(private val device: BluetoothDevice) : Thread() {
-        private val socket: BluetoothSocket? by lazy {
-            try {
-                device.createRfcommSocketToServiceRecord(SERVICE_UUID)
-            } catch (e: IOException) {
-                null
-            }
+        private var socket: BluetoothSocket? = try {
+            device.createRfcommSocketToServiceRecord(SERVICE_UUID)
+        } catch (e: IOException) {
+            null
         }
+        @Volatile
+        private var handoffComplete = false
 
         override fun run() {
             bluetoothAdapter.cancelDiscovery()
@@ -148,6 +147,7 @@ class BluetoothAudioService(
 
             try {
                 mmSocket.connect()
+                handoffComplete = true
                 manageConnectedSocket(mmSocket, device)
             } catch (e: IOException) {
                 try {
@@ -159,9 +159,11 @@ class BluetoothAudioService(
         }
 
         fun cancel() {
-            try {
-                socket?.close()
-            } catch (_: IOException) {
+            if (!handoffComplete) {
+                try {
+                    socket?.close()
+                } catch (_: IOException) {
+                }
             }
         }
     }
@@ -256,23 +258,3 @@ class BluetoothAudioService(
                 running.set(false)
                 try {
                     audioTrack.stop()
-                    audioTrack.release()
-                } catch (_: Exception) {
-                }
-                mainHandler.post {
-                    listener.onReceivingAudio(false)
-                    listener.onDisconnected("انقطع الاتصال")
-                }
-            }
-        }
-
-        fun cancel() {
-            running.set(false)
-            isTransmitting.set(false)
-            try {
-                socket.close()
-            } catch (_: IOException) {
-            }
-        }
-    }
-}
