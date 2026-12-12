@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">لاسلكي بلوتوث</string>
+    <string name="status_disconnected">غير متصل</string>
+    <string name="status_listening">في انتظار اتصال صديق...</string>
+    <string name="status_connecting">جاري الاتصال...</string>
+    <string name="status_connected">متصل بـ: %1$s</string>
+    <string name="btn_host">استقبال اتصال (مضيف)</string>
+    <string name="btn_connect_device">الاتصال بجهاز مقترن</string>
+    <string name="btn_disconnect">قطع الاتصال</string>
+    <string name="ptt_idle">اضغط مطولاً للتحدث</string>
+    <string name="ptt_talking">جاري الإرسال...</string>
+    <string name="ptt_receiving">جاري الاستقبال...</string>
+    <string name="paired_devices_title">الأجهزة المقترنة:</string>
+</resources>
