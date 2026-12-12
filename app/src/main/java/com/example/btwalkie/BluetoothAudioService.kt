@@ -258,3 +258,23 @@ class BluetoothAudioService(
                 running.set(false)
                 try {
                     audioTrack.stop()
+                    audioTrack.release()
+                } catch (_: Exception) {
+                }
+                mainHandler.post {
+                    listener.onReceivingAudio(false)
+                    listener.onDisconnected("انقطع الاتصال")
+                }
+            }
+        }
+
+        fun cancel() {
+            running.set(false)
+            isTransmitting.set(false)
+            try {
+                socket.close()
+            } catch (_: IOException) {
+            }
+        }
+    }
+}
